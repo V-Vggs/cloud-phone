@@ -80,18 +80,10 @@
    # Firewall: Allow HTTP/HTTPS traffic
    ```
 
-3. **Open Firewall:**
-   ```bash
-   gcloud compute firewall-rules create cloud-phone-web \
-     --allow tcp:8000 \
-     --source-ranges 0.0.0.0/0 \
-     --description "Cloud Phone Web Interface"
-   
-   gcloud compute firewall-rules create cloud-phone-adb \
-     --allow tcp:5555 \
-     --source-ranges 0.0.0.0/0 \
-     --description "Cloud Phone ADB"
-   ```
+3. **Keep Cloud Phone ports private:**
+   - Do not create public firewall rules for TCP ports 8000, 5555, 6080, or 3000.
+   - Keep SSH access restricted to your own IP where possible.
+   - Use an SSH tunnel or a properly configured VPN for remote access.
 
 4. **SSH ke instance:**
    ```bash
@@ -281,7 +273,9 @@ docker compose --profile monitoring up -d
 ```
 
 ### Access Grafana
-- URL: http://[YOUR_IP]:3000
+- Grafana is bound to localhost; do not expose port 3000 publicly.
+- Create an SSH tunnel with `ssh -L 3000:127.0.0.1:3000 ubuntu@[YOUR_IP]`.
+- Open http://127.0.0.1:3000 while the SSH session stays open.
 - Username: admin
 - Password: (from GRAFANA_PASSWORD in .env)
 
