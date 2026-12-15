@@ -25,8 +25,10 @@
    # Boot volume: 200GB
    ```
 
-3. **Open ports di Security List:**
-   ```
+3. **Keep Android ports private (important):**
+   - Do not create public ingress rules for ports 5555 (ADB), 6080 (VNC), or 8000 (Web).
+   - Keep SSH (port 22) restricted to your own IP where possible.
+   - For remote browser access, use an SSH tunnel or a properly configured VPN.
    Ingress Rule 1:
      Source: 0.0.0.0/0
      Protocol: TCP
@@ -61,8 +63,8 @@
    ```
 
 7. **Akses:**
-   - Web: http://[YOUR_IP]:8000
-   - ADB: adb connect [YOUR_IP]:5555
+   - Web: open http://127.0.0.1:8000 through an SSH tunnel
+   - ADB: keep it on the private Docker network; do not publish port 5555
 
 ---
 
@@ -86,15 +88,7 @@
 
 3. **Open Firewall:**
    ```bash
-   gcloud compute firewall-rules create cloud-phone-web \
-     --allow tcp:8000 \
-     --source-ranges 0.0.0.0/0 \
-     --description "Cloud Phone Web Interface"
-   
-   gcloud compute firewall-rules create cloud-phone-adb \
-     --allow tcp:5555 \
-     --source-ranges 0.0.0.0/0 \
-     --description "Cloud Phone ADB"
+   Do not create public firewall rules for ports 8000, 5555, or 6080. Use SSH tunneling or a private VPN.
    ```
 
 4. **SSH ke instance:**
@@ -159,7 +153,7 @@
    # Instance type: t3.medium (2 vCPU, 4GB)
    # AMI: Ubuntu 22.04 LTS
    # Storage: 50GB gp3
-   # Security Group: Allow 8000, 5555
+   # Security Group: Do NOT expose 8000, 5555, or 6080 publicly; use SSH/VPN
    ```
 
 2. **Deploy:**
@@ -218,8 +212,8 @@ sudo ufw default allow outgoing
 sudo ufw allow ssh
 
 # Allow Cloud Phone ports
-sudo ufw allow 8000/tcp
-sudo ufw allow 5555/tcp
+# Do NOT open 8000, 5555, or 6080 to the public Internet.
+# Access the web UI through an SSH tunnel or VPN.
 
 # Enable firewall
 sudo ufw enable
