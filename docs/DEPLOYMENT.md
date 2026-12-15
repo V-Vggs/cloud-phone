@@ -29,16 +29,6 @@
    - Do not create public ingress rules for ports 5555 (ADB), 6080 (VNC), or 8000 (Web).
    - Keep SSH (port 22) restricted to your own IP where possible.
    - For remote browser access, use an SSH tunnel or a properly configured VPN.
-   Ingress Rule 1:
-     Source: 0.0.0.0/0
-     Protocol: TCP
-     Destination Port: 8000 (Web)
-   
-   Ingress Rule 2:
-     Source: 0.0.0.0/0
-     Protocol: TCP
-     Destination Port: 5555 (ADB)
-   ```
 
 4. **Connect via SSH:**
    ```bash
