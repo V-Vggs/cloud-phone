@@ -12,13 +12,14 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     privileged: true
+    # ADB stays private on the Docker network; do not publish it to the Internet.
+    # VNC is bound to localhost and should be accessed through an SSH tunnel or VPN.
     ports:
-      - "${ADB_PORT:-5555}:5555"      # ADB access
-      - "${VNC_PORT:-6080}:6080"      # VNC fallback
+      - "127.0.0.1:${VNC_PORT:-6080}:6080"
     volumes:
-      - ./data:/data                  # Emulator data (persistent)
-      - ./backups:/backups            # Backup storage
-      - ./extras:/extras              # Custom APKs & scripts
+      - ./data:/data
+      - ./backups:/backups
+      - ./extras:/extras
     environment:
       # Display
       - SCREEN_RESOLUTION=${SCREEN_RESOLUTION:-1280x720}
@@ -30,15 +31,15 @@ services:
       - GAPPS_ENABLED=${GAPPS_ENABLED:-true}
       - ARM_TRANSLATION=${ARM_TRANSLATION:-true}
 
-      # Security
+      # Security: explicitly set a unique password in .env before starting.
       - AUTH_ENABLED=${AUTH_ENABLED:-true}
-      - AUTH_PASSWORD=${AUTH_PASSWORD:-changeme}
+      - AUTH_PASSWORD=${AUTH_PASSWORD:?Set AUTH_PASSWORD in .env}
 
       # Advanced
       - BOOT_TIMEOUT=${BOOT_TIMEOUT:-600}
       - DEBUG=${DEBUG:-false}
     devices:
-      - /dev/kvm:/dev/kvm            # Hardware acceleration
+      - /dev/kvm:/dev/kvm
     networks:
       - cloud-phone-net
     healthcheck:
@@ -56,12 +57,13 @@ services:
       dockerfile: Dockerfile.scrcpy-web
     image: 0xn404t/scrcpy-web:latest
     restart: unless-stopped
+    # Localhost only by default. Use an SSH tunnel or VPN for remote access.
     ports:
-      - "${WEB_PORT:-8000}:8000"     # Web access
+      - "127.0.0.1:${WEB_PORT:-8000}:8000"
     environment:
       - ADB_HOST=cloud-phone
       - ADB_PORT=5555
-      - WEB_PASSWORD=${WEB_PASSWORD:-admin}
+      - WEB_PASSWORD=${WEB_PASSWORD:?Set WEB_PASSWORD in .env}
       - BITRATE=${VIDEO_BITRATE:-8000000}
       - MAX_SIZE=${MAX_RESOLUTION:-1280}
     depends_on:
@@ -90,7 +92,7 @@ services:
     networks:
       - cloud-phone-net
     profiles:
-      - vpn  # Only starts with --profile vpn
+      - vpn
 
   # Monitoring (Optional - Prometheus + Grafana)
   prometheus:
@@ -100,7 +102,7 @@ services:
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
     networks:
       - cloud-phone-net
     profiles:
@@ -111,11 +113,11 @@ services:
     image: grafana/grafana:latest
     restart: unless-stopped
     environment:
-      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:?Set GRAFANA_PASSWORD in .env before enabling monitoring}
     volumes:
       - ./monitoring/grafana:/var/lib/grafana
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
       - prometheus
     networks:
