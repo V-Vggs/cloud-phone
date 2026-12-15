@@ -69,8 +69,8 @@ Emulator ini untuk:
    sudo ufw default deny incoming
    sudo ufw default allow outgoing
    sudo ufw allow ssh
-   sudo ufw allow 8000/tcp  # Only if needed
-   sudo ufw allow 5555/tcp  # Only if needed
+   # Do NOT open ports 8000, 5555, or 6080 to the public Internet.
+   # Use an SSH tunnel or private VPN for remote access.
    sudo ufw enable
    ```
 

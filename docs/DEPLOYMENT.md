@@ -25,18 +25,10 @@
    # Boot volume: 200GB
    ```
 
-3. **Open ports di Security List:**
-   ```
-   Ingress Rule 1:
-     Source: 0.0.0.0/0
-     Protocol: TCP
-     Destination Port: 8000 (Web)
-   
-   Ingress Rule 2:
-     Source: 0.0.0.0/0
-     Protocol: TCP
-     Destination Port: 5555 (ADB)
-   ```
+3. **Keep Android ports private (important):**
+   - Do not create public ingress rules for ports 5555 (ADB), 6080 (VNC), or 8000 (Web).
+   - Keep SSH (port 22) restricted to your own IP where possible.
+   - For remote browser access, use an SSH tunnel or a properly configured VPN.
 
 4. **Connect via SSH:**
    ```bash
@@ -56,14 +48,18 @@
    git clone https://github.com/0xN404T/cloud-phone.git
    cd cloud-phone
    cp .env.example .env
-   # Edit .env sesuai kebutuhan
+   # Edit .env and set unique, long values for AUTH_PASSWORD and WEB_PASSWORD
    docker compose up -d
    ```
 
-7. **Akses:**
-   - Web: http://[YOUR_IP]:8000
-   - ADB: adb connect [YOUR_IP]:5555
-
+7. **Access safely from your computer:**
+   - Do not publish ports 8000, 5555, or 6080 to the public Internet.
+   - Create an SSH tunnel from your computer:
+     ```bash
+     ssh -L 8000:127.0.0.1:8000 -L 6080:127.0.0.1:6080 ubuntu@[YOUR_IP]
+     ```
+   - Open http://127.0.0.1:8000 in your browser while the SSH session stays open.
+   - Keep ADB private; it is not exposed on the host.
 ---
 
 ### 🔵 Google Cloud
@@ -84,18 +80,10 @@
    # Firewall: Allow HTTP/HTTPS traffic
    ```
 
-3. **Open Firewall:**
-   ```bash
-   gcloud compute firewall-rules create cloud-phone-web \
-     --allow tcp:8000 \
-     --source-ranges 0.0.0.0/0 \
-     --description "Cloud Phone Web Interface"
-   
-   gcloud compute firewall-rules create cloud-phone-adb \
-     --allow tcp:5555 \
-     --source-ranges 0.0.0.0/0 \
-     --description "Cloud Phone ADB"
-   ```
+3. **Keep Cloud Phone ports private:**
+   - Do not create public firewall rules for TCP ports 8000, 5555, 6080, or 3000.
+   - Keep SSH access restricted to your own IP where possible.
+   - Use an SSH tunnel or a properly configured VPN for remote access.
 
 4. **SSH ke instance:**
    ```bash
@@ -159,7 +147,7 @@
    # Instance type: t3.medium (2 vCPU, 4GB)
    # AMI: Ubuntu 22.04 LTS
    # Storage: 50GB gp3
-   # Security Group: Allow 8000, 5555
+   # Security Group: Do NOT expose 8000, 5555, or 6080 publicly; use SSH/VPN
    ```
 
 2. **Deploy:**
@@ -218,8 +206,8 @@ sudo ufw default allow outgoing
 sudo ufw allow ssh
 
 # Allow Cloud Phone ports
-sudo ufw allow 8000/tcp
-sudo ufw allow 5555/tcp
+# Do NOT open 8000, 5555, or 6080 to the public Internet.
+# Access the web UI through an SSH tunnel or VPN.
 
 # Enable firewall
 sudo ufw enable
@@ -285,7 +273,9 @@ docker compose --profile monitoring up -d
 ```
 
 ### Access Grafana
-- URL: http://[YOUR_IP]:3000
+- Grafana is bound to localhost; do not expose port 3000 publicly.
+- Create an SSH tunnel with `ssh -L 3000:127.0.0.1:3000 ubuntu@[YOUR_IP]`.
+- Open http://127.0.0.1:3000 while the SSH session stays open.
 - Username: admin
 - Password: (from GRAFANA_PASSWORD in .env)
 
